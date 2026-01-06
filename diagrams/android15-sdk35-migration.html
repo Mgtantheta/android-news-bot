@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Android 15 SDK 35 移行ガイド</title>
+    <style>
+        :root {
+            --primary: #3DDC84;
+            --primary-dark: #2ECC71;
+            --danger: #FF6B6B;
+            --warning: #FFE66D;
+            --info: #4ECDC4;
+            --bg-light: #f8f9fa;
+            --bg-dark: #1a1a2e;
+            --card-light: #ffffff;
+            --card-dark: #16213e;
+            --text-light: #2d3436;
+            --text-dark: #e8e8e8;
+            --shadow: 0 10px 40px rgba(0,0,0,0.1);
+            --shadow-dark: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-light);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        body.dark {
+            background: var(--bg-dark);
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #3DDC84 0%, #2ECC71 50%, #27AE60 100%);
+            color: white;
+            padding: 40px 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 400px;
+            height: 400px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .header .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+            position: relative;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-top: 15px;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--card-light);
+            border: none;
+            padding: 12px 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            font-size: 1.2em;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        body.dark .theme-toggle {
+            background: var(--card-dark);
+        }
+
+        /* Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: var(--card-light);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        body.dark .summary-card {
+            background: var(--card-dark);
+            box-shadow: var(--shadow-dark);
+        }
+
+        .summary-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .summary-card .emoji {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .summary-card h3 {
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        /* Key Points */
+        .key-points {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+
+        .key-points h2 {
+            margin-bottom: 20px;
+        }
+
+        .key-points ul {
+            list-style: none;
+        }
+
+        .key-points li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            font-size: 1.1em;
+        }
+
+        .key-points li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--warning);
+            font-weight: bold;
+        }
+
+        /* Section Card */
+        .section {
+            background: var(--card-light);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        body.dark .section {
+            background: var(--card-dark);
+            box-shadow: var(--shadow-dark);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+
+        body.dark .section-header {
+            border-bottom-color: #333;
+        }
+
+        .section-icon {
+            font-size: 2.5em;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: var(--primary);
+        }
+
+        .importance-badge {
+            margin-left: auto;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .importance-critical {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            color: white;
+        }
+
+        .importance-high {
+            background: linear-gradient(135deg, #ffa502, #ff7f00);
+            color: white;
+        }
+
+        .importance-medium {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            color: white;
+        }
+
+        /* Before/After */
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 20px;
+            align-items: stretch;
+            margin: 25px 0;
+        }
+
+        @media (max-width: 768px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .comparison-box {
+            padding: 20px;
+            border-radius: 12px;
+            position: relative;
+        }
+
+        .before {
+            background: linear-gradient(135deg, #ff6b6b22, #ff6b6b11);
+            border: 2px solid #ff6b6b;
+        }
+
+        .after {
+            background: linear-gradient(135deg, #3DDC8422, #3DDC8411);
+            border: 2px solid #3DDC84;
+        }
+
+        .comparison-label {
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            padding: 2px 12px;
+            border-radius: 10px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .before .comparison-label {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .after .comparison-label {
+            background: #3DDC84;
+            color: white;
+        }
+
+        .arrow-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            color: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            .arrow-container {
+                transform: rotate(90deg);
+            }
+        }
+
+        /* Code Block */
+        .code-block {
+            background: #2d3436;
+            color: #dfe6e9;
+            padding: 20px;
+            border-radius: 12px;
+            overflow-x: auto;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.9em;
+            margin: 15px 0;
+            position: relative;
+        }
+
+        .code-block::before {
+            content: attr(data-lang);
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            font-size: 0.7em;
+            color: #636e72;
+            text-transform: uppercase;
+        }
+
+        .code-block .keyword { color: #e056fd; }
+        .code-block .string { color: #7bed9f; }
+        .code-block .comment { color: #636e72; }
+        .code-block .function { color: #74b9ff; }
+
+        /* Flow Diagram */
+        .flow-diagram {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 30px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 16px;
+        }
+
+        body.dark .flow-diagram {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+        }
+
+        .flow-step {
+            background: white;
+            padding: 20px 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            min-width: 150px;
+            position: relative;
+        }
+
+        body.dark .flow-step {
+            background: var(--card-dark);
+        }
+
+        .flow-step.highlight {
+            background: linear-gradient(135deg, #3DDC84, #2ECC71);
+            color: white;
+        }
+
+        .flow-step.warning {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            color: white;
+        }
+
+        .flow-arrow {
+            font-size: 2em;
+            color: var(--primary);
+        }
+
+        /* Tips */
+        .tip-box {
+            background: linear-gradient(135deg, #74b9ff22, #0984e311);
+            border-left: 4px solid #0984e3;
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 20px 0;
+        }
+
+        .tip-box.warning {
+            background: linear-gradient(135deg, #fdcb6e22, #e17055aa);
+            border-left-color: #e17055;
+        }
+
+        .tip-box h4 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        /* Checklist */
+        .checklist {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        body.dark .checklist-item {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .checklist-item:hover {
+            transform: translateX(5px);
+            background: #e8f5e9;
+        }
+
+        body.dark .checklist-item:hover {
+            background: rgba(61,220,132,0.1);
+        }
+
+        .check-icon {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--primary);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+            margin: 30px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, var(--primary), var(--info));
+            border-radius: 3px;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: var(--card-light);
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        body.dark .timeline-item {
+            background: var(--card-dark);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -25px;
+            top: 25px;
+            width: 14px;
+            height: 14px;
+            background: var(--primary);
+            border-radius: 50%;
+            border: 3px solid var(--bg-light);
+        }
+
+        body.dark .timeline-item::before {
+            border-color: var(--bg-dark);
+        }
+
+        /* Recommendation Badge */
+        .recommendation {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin: 20px 0;
+        }
+
+        .recommendation.try-now {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            color: white;
+        }
+
+        .recommendation.watch {
+            background: linear-gradient(135deg, #ffa502, #ff7f00);
+            color: white;
+        }
+
+        .recommendation.note {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+        }
+
+        /* Cost Table */
+        .cost-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .cost-table th, .cost-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        body.dark .cost-table th, body.dark .cost-table td {
+            border-bottom-color: #333;
+        }
+
+        .cost-table th {
+            background: linear-gradient(135deg, #3DDC84, #2ECC71);
+            color: white;
+        }
+
+        .cost-table th:first-child {
+            border-radius: 10px 0 0 0;
+        }
+
+        .cost-table th:last-child {
+            border-radius: 0 10px 0 0;
+        }
+
+        .cost-bar {
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .cost-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+        }
+
+        .cost-low { background: #3DDC84; width: 30%; }
+        .cost-medium { background: #ffa502; width: 60%; }
+        .cost-high { background: #ff6b6b; width: 90%; }
+
+        /* Use Case */
+        .use-case-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .use-case-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 25px;
+            border-radius: 16px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        body.dark .use-case-card {
+            background: linear-gradient(135deg, #16213e, #1a1a2e);
+        }
+
+        .use-case-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .use-case-card h4 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            .section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🤖 Android 15 (SDK 35) 移行ガイド</h1>
+            <p class="subtitle">targetSdkVersion 35 への移行で必要な対応まとめ</p>
+            <span class="badge">📅 期限: 2025年8月31日</span>
+        </header>
+
+        <!-- Summary -->
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="emoji">🖼️</div>
+                <h3>Edge-to-Edge</h3>
+                <p>全画面レイアウト<br>強制適用</p>
+            </div>
+            <div class="summary-card">
+                <div class="emoji">⏱️</div>
+                <h3>FGS制限</h3>
+                <p>Foreground Service<br>6時間タイムアウト</p>
+            </div>
+            <div class="summary-card">
+                <div class="emoji">🔊</div>
+                <h3>Audio Focus</h3>
+                <p>トップアプリのみ<br>フォーカス取得可能</p>
+            </div>
+            <div class="summary-card">
+                <div class="emoji">☕</div>
+                <h3>OpenJDK変更</h3>
+                <p>API動作の<br>厳格化</p>
+            </div>
+        </div>
+
+        <!-- Key Points -->
+        <div class="key-points">
+            <h2>📌 要点（3行）</h2>
+            <ul>
+                <li><strong>Edge-to-Edge強制:</strong> 全アクティビティがデフォルトで全画面表示。WindowInsetsでUI調整必須</li>
+                <li><strong>FGSタイムアウト:</strong> dataSync/mediaProcessingは24時間中6時間まで。onTimeout()実装必須</li>
+                <li><strong>既存コード破壊:</strong> String.format()やArrays.asList()の挙動変更でクラッシュの可能性あり</li>
+            </ul>
+        </div>
+
+        <!-- Section 1: Edge-to-Edge -->
+        <section class="section">
+            <div class="section-header">
+                <span class="section-icon">🖼️</span>
+                <h2 class="section-title">Edge-to-Edge 強制</h2>
+                <span class="importance-badge importance-critical">🔥 最重要</span>
+            </div>
+
+            <p>Android 15をターゲットにすると、アプリは<strong>自動的にエッジツーエッジ</strong>になります。ステータスバーとナビゲーションバーが透明化され、コンテンツがその下に描画されます。</p>
+
+            <!-- Before/After -->
+            <div class="comparison">
+                <div class="comparison-box before">
+                    <span class="comparison-label">BEFORE</span>
+                    <h4>❌ SDK 34以前</h4>
+                    <ul>
+                        <li>システムバーは不透明</li>
+                        <li>コンテンツは自動で避ける</li>
+                        <li>特別な対応不要</li>
+                    </ul>
+                </div>
+                <div class="arrow-container">➡️</div>
+                <div class="comparison-box after">
+                    <span class="comparison-label">AFTER</span>
+                    <h4>✅ SDK 35</h4>
+                    <ul>
+                        <li>システムバーは透明</li>
+                        <li>コンテンツが裏に回り込む</li>
+                        <li><strong>WindowInsets対応必須</strong></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Flow Diagram -->
+            <h3 style="margin: 20px 0;">対応フロー</h3>
+            <div class="flow-diagram">
+                <div class="flow-step">
+                    <div>📱</div>
+                    <strong>現状確認</strong>
+                    <div style="font-size:0.8em">UIがシステムバーに隠れるか</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step highlight">
+                    <div>🎯</div>
+                    <strong>Material 3</strong>
+                    <div style="font-size:0.8em">Scaffold使用で自動対応</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div>🔧</div>
+                    <strong>手動対応</strong>
+                    <div style="font-size:0.8em">WindowInsetsでpadding</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step highlight">
+                    <div>✅</div>
+                    <strong>完了</strong>
+                </div>
+            </div>
+
+            <!-- Code Examples -->
+            <h3 style="margin: 20px 0;">コード例</h3>
+
+            <h4>✅ Compose + Material 3（推奨）</h4>
+            <div class="code-block" data-lang="Kotlin">
+<span class="function">Scaffold</span>(
+    topBar = { <span class="function">TopAppBar</span>(...) },
+    bottomBar = { <span class="function">BottomAppBar</span>(...) }
+) { paddingValues ->
+    <span class="comment">// Material 3は自動的にinsetsを処理</span>
+    <span class="function">Box</span>(modifier = Modifier.<span class="function">padding</span>(paddingValues))
+}</div>
+
+            <h4>✅ Views（XML）</h4>
+            <div class="code-block" data-lang="Kotlin">
+ViewCompat.<span class="function">setOnApplyWindowInsetsListener</span>(view) { v, insets ->
+    <span class="keyword">val</span> systemBars = insets.<span class="function">getInsets</span>(
+        WindowInsetsCompat.Type.<span class="function">systemBars</span>()
+    )
+    v.<span class="function">setPadding</span>(
+        systemBars.left,
+        systemBars.top,
+        systemBars.right,
+        systemBars.bottom
+    )
+    insets
+}</div>
+
+            <div class="tip-box warning">
+                <h4>⚠️ 注意</h4>
+                <p>この挙動は<strong>Android 16では回避オプションが削除</strong>されます。今のうちに対応しておくことを強く推奨します。</p>
+            </div>
+        </section>
+
+        <!-- Section 2: Foreground Service -->
+        <section class="section">
+            <div class="section-header">
+                <span class="section-icon">⏱️</span>
+                <h2 class="section-title">Foreground Service タイムアウト</h2>
+                <span class="importance-badge importance-critical">🔥 重要</span>
+            </div>
+
+            <p><code>dataSync</code> および <code>mediaProcessing</code> タイプのForeground Serviceに<strong>6時間の時間制限</strong>が設けられました。</p>
+
+            <!-- Timeline -->
+            <div class="timeline">
+                <div class="timeline-item">
+                    <strong>制限内容</strong>
+                    <p>24時間以内に合計6時間までしか実行できない</p>
+                </div>
+                <div class="timeline-item">
+                    <strong>タイムアウト時</strong>
+                    <p><code>Service.onTimeout()</code>が呼ばれる → 数秒以内に<code>stopSelf()</code>必須</p>
+                </div>
+                <div class="timeline-item">
+                    <strong>リセット条件</strong>
+                    <p>ユーザーがアプリを前面に持ってくると、タイマーがリセットされる</p>
+                </div>
+            </div>
+
+            <h4>✅ onTimeout() の実装（必須）</h4>
+            <div class="code-block" data-lang="Kotlin">
+<span class="keyword">override fun</span> <span class="function">onTimeout</span>(timeoutType: Int, flags: Int) {
+    <span class="keyword">super</span>.<span class="function">onTimeout</span>(timeoutType, flags)
+    <span class="comment">// 数秒以内に停止しないとANR発生</span>
+    <span class="function">stopSelf</span>()
+}</div>
+
+            <h4>🧪 テスト方法（adb）</h4>
+            <div class="code-block" data-lang="bash">
+<span class="comment"># タイムアウトを有効化</span>
+adb shell am compat enable FGS_INTRODUCE_TIME_LIMITS <span class="string">your.package.name</span>
+
+<span class="comment"># タイムアウト時間を短縮（テスト用: 10分）</span>
+adb shell device_config put activity_manager \
+    data_sync_fgs_timeout_duration <span class="string">600000</span></div>
+
+            <div class="tip-box">
+                <h4>💡 対処戦略</h4>
+                <ul>
+                    <li><strong>6時間以内で完了する処理</strong> → 特に対応不要（ただしonTimeout実装推奨）</li>
+                    <li><strong>長時間処理</strong> → WorkManagerへの移行を検討</li>
+                    <li><strong>ユーザー操作起点の処理</strong> → タイマーリセットを活用</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Section 3: OpenJDK Changes -->
+        <section class="section">
+            <div class="section-header">
+                <span class="section-icon">☕</span>
+                <h2 class="section-title">OpenJDK API 変更</h2>
+                <span class="importance-badge importance-high">⚠️ 要確認</span>
+            </div>
+
+            <p>Java APIの動作が厳格化され、以前は動いていたコードがクラッシュする可能性があります。</p>
+
+            <!-- Comparison 1 -->
+            <h3 style="margin: 25px 0 15px;">String.format() の引数インデックス</h3>
+            <div class="comparison">
+                <div class="comparison-box before">
+                    <span class="comparison-label">❌ NG</span>
+                    <div class="code-block" data-lang="Kotlin">
+<span class="comment">// インデックス0は不正</span>
+String.<span class="function">format</span>(<span class="string">"%0$s"</span>, <span class="string">"value"</span>)
+<span class="comment">// → IllegalFormatArgumentIndexException</span></div>
+                </div>
+                <div class="arrow-container">➡️</div>
+                <div class="comparison-box after">
+                    <span class="comparison-label">✅ OK</span>
+                    <div class="code-block" data-lang="Kotlin">
+<span class="comment">// インデックスは1から開始</span>
+String.<span class="function">format</span>(<span class="string">"%1$s"</span>, <span class="string">"value"</span>)</div>
+                </div>
+            </div>
+
+            <!-- Comparison 2 -->
+            <h3 style="margin: 25px 0 15px;">Arrays.asList().toArray()</h3>
+            <div class="comparison">
+                <div class="comparison-box before">
+                    <span class="comparison-label">❌ NG</span>
+                    <div class="code-block" data-lang="Kotlin">
+<span class="keyword">val</span> arr: Array&lt;String&gt; =
+    Arrays.<span class="function">asList</span>(<span class="string">"a"</span>, <span class="string">"b"</span>)
+        .<span class="function">toArray</span>() <span class="keyword">as</span> Array&lt;String&gt;
+<span class="comment">// → ClassCastException!</span></div>
+                </div>
+                <div class="arrow-container">➡️</div>
+                <div class="comparison-box after">
+                    <span class="comparison-label">✅ OK</span>
+                    <div class="code-block" data-lang="Kotlin">
+<span class="keyword">val</span> arr = Arrays
+    .<span class="function">asList</span>(<span class="string">"a"</span>, <span class="string">"b"</span>)
+    .<span class="function">toArray</span>(arrayOfNulls&lt;String&gt;(0))</div>
+                </div>
+            </div>
+
+            <!-- Comparison 3 -->
+            <h3 style="margin: 25px 0 15px;">Kotlin stdlib 衝突（removeFirst()）</h3>
+            <div class="comparison">
+                <div class="comparison-box before">
+                    <span class="comparison-label">❌ minSdk≤34でクラッシュ</span>
+                    <div class="code-block" data-lang="Kotlin">
+list.<span class="function">removeFirst</span>()
+<span class="comment">// compileSdk=35でビルドすると
+// minSdk 34以下でNoSuchMethodError</span></div>
+                </div>
+                <div class="arrow-container">➡️</div>
+                <div class="comparison-box after">
+                    <span class="comparison-label">✅ OK</span>
+                    <div class="code-block" data-lang="Kotlin">
+list.<span class="function">removeAt</span>(0)</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Other Changes -->
+        <section class="section">
+            <div class="section-header">
+                <span class="section-icon">📋</span>
+                <h2 class="section-title">その他の重要な変更</h2>
+                <span class="importance-badge importance-medium">📝 把握</span>
+            </div>
+
+            <table class="cost-table">
+                <tr>
+                    <th>変更点</th>
+                    <th>影響</th>
+                    <th>対応</th>
+                </tr>
+                <tr>
+                    <td><strong>🔊 Audio Focus</strong></td>
+                    <td>トップアプリ/FSでないとフォーカス取得失敗</td>
+                    <td>音楽アプリは要確認</td>
+                </tr>
+                <tr>
+                    <td><strong>🔒 TLS 1.0/1.1 廃止</strong></td>
+                    <td>古いサーバーに接続不可</td>
+                    <td>TLS 1.2以上へ更新</td>
+                </tr>
+                <tr>
+                    <td><strong>🚫 BOOT_COMPLETED制限</strong></td>
+                    <td>dataSync等のFGS起動不可</td>
+                    <td>WorkManagerへ移行</td>
+                </tr>
+                <tr>
+                    <td><strong>🪟 SYSTEM_ALERT_WINDOW</strong></td>
+                    <td>オーバーレイ表示中のみFGS起動可</td>
+                    <td>windowVisibility確認</td>
+                </tr>
+                <tr>
+                    <td><strong>📝 TextView高さ</strong></td>
+                    <td>複雑文字（タイ語等）で高さ増加</td>
+                    <td>多言語テスト必須</td>
+                </tr>
+            </table>
+        </section>
+
+        <!-- Use Cases -->
+        <section class="section">
+            <div class="section-header">
+                <span class="section-icon">💼</span>
+                <h2 class="section-title">業務での活用シーン</h2>
+            </div>
+
+            <div class="use-case-grid">
+                <div class="use-case-card">
+                    <h4>🎨 UIリニューアル時</h4>
+                    <p>Edge-to-Edge対応のタイミングで、Material 3への移行も同時に行うと効率的。デザインシステムの刷新と合わせて実施。</p>
+                </div>
+                <div class="use-case-card">
+                    <h4>⬆️ 定期SDK更新</h4>
+                    <p>年次のtargetSdk更新作業のチェックリストとして使用。影響範囲の洗い出しに活用。</p>
+                </div>
+                <div class="use-case-card">
+                    <h4>🐛 クラッシュ調査</h4>
+                    <p>SDK 35移行後に発生した不具合の原因特定に。OpenJDK変更による影響を疑う際の参考資料。</p>
+                </div>
+                <div class="use-case-card">
+                    <h4>📊 工数見積もり</h4>
+                    <p>移行作業の規模感把握に。Edge-to-Edge対応の画面数×工数で概算を算出。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cost -->
+        <section class="section">
+            <div class="section-header">
+                <span class="section-icon">📊</span>
+                <h2 class="section-title">導入コスト</h2>
+            </div>
+
+            <table class="cost-table">
+                <tr>
+                    <th>項目</th>
+                    <th>学習コスト</th>
+                    <th>移行コスト</th>
+                </tr>
+                <tr>
+                    <td><strong>Edge-to-Edge</strong></td>
+                    <td>
+                        <div class="cost-bar"><div class="cost-bar-fill cost-medium"></div></div>
+                        <small>WindowInsets API理解が必要</small>
+                    </td>
+                    <td>
+                        <div class="cost-bar"><div class="cost-bar-fill cost-high"></div></div>
+                        <small>全画面の確認・修正が必要</small>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>FGS タイムアウト</strong></td>
+                    <td>
+                        <div class="cost-bar"><div class="cost-bar-fill cost-low"></div></div>
+                        <small>onTimeout実装のみ</small>
+                    </td>
+                    <td>
+                        <div class="cost-bar"><div class="cost-bar-fill cost-medium"></div></div>
+                        <small>長時間処理の見直し</small>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>OpenJDK変更</strong></td>
+                    <td>
+                        <div class="cost-bar"><div class="cost-bar-fill cost-low"></div></div>
+                        <small>該当コードの把握のみ</small>
+                    </td>
+                    <td>
+                        <div class="cost-bar"><div class="cost-bar-fill cost-low"></div></div>
+                        <small>grep検索→置換</small>
+                    </td>
+                </tr>
+            </table>
+        </section>
+
+        <!-- Checklist -->
+        <section class="section">
+            <div class="section-header">
+                <span class="section-icon">✅</span>
+                <h2 class="section-title">移行チェックリスト</h2>
+            </div>
+
+            <div class="checklist">
+                <div class="checklist-item">
+                    <div class="check-icon">☐</div>
+                    <span>Edge-to-Edge対応（全画面確認）</span>
+                </div>
+                <div class="checklist-item">
+                    <div class="check-icon">☐</div>
+                    <span>WindowInsets適用確認</span>
+                </div>
+                <div class="checklist-item">
+                    <div class="check-icon">☐</div>
+                    <span>FGS onTimeout()実装</span>
+                </div>
+                <div class="checklist-item">
+                    <div class="check-icon">☐</div>
+                    <span>String.format()引数確認</span>
+                </div>
+                <div class="checklist-item">
+                    <div class="check-icon">☐</div>
+                    <span>Arrays.asList().toArray()確認</span>
+                </div>
+                <div class="checklist-item">
+                    <div class="check-icon">☐</div>
+                    <span>removeFirst() → removeAt(0)</span>
+                </div>
+                <div class="checklist-item">
+                    <div class="check-icon">☐</div>
+                    <span>TLS 1.2以上確認</span>
+                </div>
+                <div class="checklist-item">
+                    <div class="check-icon">☐</div>
+                    <span>多言語テキスト表示テスト</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recommendation -->
+        <section class="section" style="text-align: center;">
+            <div class="section-header" style="justify-content: center;">
+                <span class="section-icon">🎯</span>
+                <h2 class="section-title">推奨アクション</h2>
+            </div>
+
+            <div class="recommendation try-now">
+                🔥 すぐ試す
+            </div>
+
+            <p style="margin-top: 20px; font-size: 1.1em;">
+                <strong>理由:</strong> 2025年8月31日の期限が迫っており、Edge-to-Edge対応は全画面に影響するため早期着手が必要。<br>
+                特にMaterial 3未導入のプロジェクトは工数大。今すぐ影響範囲の調査を開始すべき。
+            </p>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>
+                📚 参考: <a href="https://developer.android.com/about/versions/15/behavior-changes-15" target="_blank">Android Developers - Behavior changes: Apps targeting Android 15</a>
+            </p>
+            <p style="margin-top: 10px;">
+                Generated by Claude Code | 2025年1月
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            const btn = document.querySelector('.theme-toggle');
+            btn.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+        }
+    </script>
+</body>
+</html>

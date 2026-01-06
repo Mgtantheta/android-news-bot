@@ -55,3 +55,36 @@ GitHub Actions workflow (`.github/workflows/weekly-news.yml`) runs every Monday 
 ## Diagrams
 
 The `diagrams/` directory contains HTML visualizations of articles, created manually using Claude Code. See README.md for the prompt template.
+
+## 図解作成ルール
+
+URLを渡されたら以下の形式でHTML図解を作成する。
+
+**要件:**
+
+- 直感的に分かりやすい最強のHTML・CSS図解
+- 長くなってもOK、品質優先
+- 中学生でもわかるように
+
+**含める内容:**
+
+- 要点（3行以内）
+- Before/After比較（該当すれば）
+- 処理フロー or アーキテクチャ図
+- 業務での活用シーン（Androidアプリ開発現場想定）
+- 導入コスト（学習/移行）
+- 推奨: 「🔥 すぐ試す」「👀 様子見」「📝 把握のみ」
+
+**デザイン:**
+
+- モダンUI（グラデーション、カード、シャドウ）
+- ダークモード対応
+- 絵文字アクセント
+- フローは矢印で視覚化
+- 単体完結HTML（インラインCSS）
+
+**出力:**
+
+1. `diagrams/` にHTMLファイルを作成
+2. `diagrams/index.html` にリンクを追加（新しい記事は一番上に）
+3. `open diagrams/index.html` を自動実行してブラウザで表示
