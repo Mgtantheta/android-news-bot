@@ -4,8 +4,8 @@ Android業界のニュースを週次で収集し、メールで通知するボ�
 
 ## 概要
 
-```
-GitHub Actions (週次) → 記事収集 → Markdownメール送信 → URLをClaude Codeに投げて図解
+```text
+GitHub Actions (週次) → 記事収集 → HTMLメール送信 → URLをClaude Codeに投げて図解
 ```
 
 ## 対象サイト
@@ -47,28 +47,13 @@ Actions → Weekly Android News → Run workflow
 
 ### 週次メール受信
 
-毎週月曜 09:00 (JST) に自動でMarkdown形式のメールが届きます。
-
-```markdown
-# 📱 今週のAndroidニュース
-
-合計 XX 件の記事を収集しました
-
-## 📦 Android Dagashi
-
-- [記事タイトル1](https://example.com/article1) (2025-01-06)
-- [記事タイトル2](https://example.com/article2)
-
-## 🤖 Android Developers Blog
-
-- [記事タイトル1](https://example.com/article3)
-```
+毎週月曜 09:00 (JST) に自動でHTMLメールが届きます。リンクをクリックして記事を読めます。
 
 ### 図解の作成
 
 気になる記事のURLをClaude Codeに投げるだけ：
 
-```
+```text
 https://example.com/article-url
 ```
 

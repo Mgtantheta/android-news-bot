@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java Week Year バグに注意！</title>
+    <style>
+        :root {
+            --primary: #F7DF1E;
+            --primary-dark: #E5C100;
+            --danger: #FF6B6B;
+            --success: #3DDC84;
+            --warning: #FFB347;
+            --info: #61DAFB;
+            --bg-light: #f8f9fa;
+            --bg-dark: #1a1a2e;
+            --card-light: #ffffff;
+            --card-dark: #16213e;
+            --text-light: #2d3436;
+            --text-dark: #e8e8e8;
+            --code-bg: #2d3436;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-light);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        body.dark {
+            background: var(--bg-dark);
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--card-light);
+            border: none;
+            padding: 12px 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            font-size: 1.2em;
+            z-index: 1000;
+        }
+
+        body.dark .theme-toggle {
+            background: var(--card-dark);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #F7DF1E 0%, #E5C100 50%, #B8860B 100%);
+            color: #1a1a2e;
+            padding: 40px 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(247,223,30,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '☕';
+            position: absolute;
+            top: -20px;
+            right: 20px;
+            font-size: 120px;
+            opacity: 0.15;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .header .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(0,0,0,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-top: 15px;
+        }
+
+        /* Key Points */
+        .key-points {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+
+        .key-points h2 {
+            margin-bottom: 20px;
+        }
+
+        .key-points ul {
+            list-style: none;
+        }
+
+        .key-points li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            font-size: 1.1em;
+        }
+
+        .key-points li::before {
+            content: '⚠️';
+            position: absolute;
+            left: 0;
+        }
+
+        /* Bug Visualization */
+        .bug-demo {
+            background: var(--card-light);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        body.dark .bug-demo {
+            background: var(--card-dark);
+        }
+
+        .bug-demo h2 {
+            color: var(--danger);
+            margin-bottom: 20px;
+        }
+
+        .calendar-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+
+        .year-box {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px 40px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .year-box.danger {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+        }
+
+        .year-box .year {
+            font-size: 3em;
+            font-weight: bold;
+        }
+
+        .year-box .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .arrow-big {
+            font-size: 3em;
+            color: var(--danger);
+        }
+
+        .date-highlight {
+            background: #2d3436;
+            color: #dfe6e9;
+            padding: 20px 30px;
+            border-radius: 12px;
+            font-family: 'Fira Code', monospace;
+            font-size: 1.5em;
+            display: inline-block;
+            margin: 20px 0;
+        }
+
+        .date-highlight .wrong {
+            color: #ff6b6b;
+            text-decoration: line-through;
+        }
+
+        .date-highlight .correct {
+            color: #3DDC84;
+        }
+
+        /* Section */
+        .section {
+            background: var(--card-light);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        body.dark .section {
+            background: var(--card-dark);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+
+        body.dark .section-header {
+            border-bottom-color: #333;
+        }
+
+        .section-icon {
+            font-size: 2.5em;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: var(--primary-dark);
+        }
+
+        body.dark .section-title {
+            color: var(--primary);
+        }
+
+        /* Comparison */
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 80px 1fr;
+            gap: 20px;
+            align-items: center;
+            margin: 25px 0;
+        }
+
+        @media (max-width: 768px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .comparison-box {
+            padding: 20px;
+            border-radius: 16px;
+        }
+
+        .before {
+            background: linear-gradient(135deg, #ff6b6b22, #ff6b6b11);
+            border: 2px solid #ff6b6b;
+        }
+
+        .after {
+            background: linear-gradient(135deg, #3DDC8422, #3DDC8411);
+            border: 2px solid #3DDC84;
+        }
+
+        .comparison-label {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .before .comparison-label {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .after .comparison-label {
+            background: #3DDC84;
+            color: white;
+        }
+
+        .arrow-container {
+            text-align: center;
+            font-size: 2em;
+            color: var(--success);
+        }
+
+        @media (max-width: 768px) {
+            .arrow-container {
+                transform: rotate(90deg);
+            }
+        }
+
+        /* Code Block */
+        .code-block {
+            background: #1e1e1e;
+            color: #dfe6e9;
+            padding: 20px;
+            border-radius: 12px;
+            overflow-x: auto;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.95em;
+            margin: 10px 0;
+        }
+
+        .code-block .keyword { color: #569cd6; }
+        .code-block .string { color: #ce9178; }
+        .code-block .comment { color: #6a9955; }
+        .code-block .method { color: #dcdcaa; }
+        .code-block .number { color: #b5cea8; }
+        .code-block .wrong { color: #ff6b6b; background: rgba(255,107,107,0.2); padding: 0 4px; border-radius: 4px; }
+        .code-block .correct { color: #3DDC84; background: rgba(61,220,132,0.2); padding: 0 4px; border-radius: 4px; }
+
+        /* Table */
+        .format-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .format-table th, .format-table td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        body.dark .format-table th, body.dark .format-table td {
+            border-bottom-color: #333;
+        }
+
+        .format-table th {
+            background: linear-gradient(135deg, #F7DF1E, #E5C100);
+            color: #1a1a2e;
+            font-weight: bold;
+        }
+
+        .format-table th:first-child {
+            border-radius: 12px 0 0 0;
+        }
+
+        .format-table th:last-child {
+            border-radius: 0 12px 0 0;
+        }
+
+        .format-table .ok {
+            color: #3DDC84;
+            font-size: 1.5em;
+        }
+
+        .format-table .ng {
+            color: #ff6b6b;
+            font-size: 1.5em;
+        }
+
+        .format-table code {
+            background: rgba(0,0,0,0.1);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: 'Fira Code', monospace;
+        }
+
+        body.dark .format-table code {
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* Flow Diagram */
+        .flow-diagram {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 30px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 16px;
+        }
+
+        body.dark .flow-diagram {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+        }
+
+        .flow-step {
+            background: white;
+            padding: 20px 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            min-width: 140px;
+        }
+
+        body.dark .flow-step {
+            background: var(--card-dark);
+        }
+
+        .flow-step.danger {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            color: white;
+        }
+
+        .flow-step.success {
+            background: linear-gradient(135deg, #3DDC84, #2ECC71);
+            color: white;
+        }
+
+        .flow-arrow {
+            font-size: 1.5em;
+            color: #667eea;
+        }
+
+        /* Tools Grid */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .tool-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 25px;
+            border-radius: 16px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        body.dark .tool-card {
+            background: linear-gradient(135deg, #16213e, #1a1a2e);
+        }
+
+        .tool-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .tool-card h4 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            color: var(--primary-dark);
+        }
+
+        body.dark .tool-card h4 {
+            color: var(--primary);
+        }
+
+        /* Cost */
+        .cost-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        body.dark .cost-row {
+            border-bottom-color: #333;
+        }
+
+        .cost-row:last-child {
+            border-bottom: none;
+        }
+
+        .cost-label {
+            min-width: 120px;
+            font-weight: bold;
+        }
+
+        .cost-bar {
+            flex: 1;
+            height: 12px;
+            background: #eee;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        body.dark .cost-bar {
+            background: #333;
+        }
+
+        .cost-fill {
+            height: 100%;
+            border-radius: 6px;
+        }
+
+        .cost-fill.low { background: linear-gradient(90deg, #3DDC84, #2ECC71); width: 20%; }
+        .cost-fill.medium { background: linear-gradient(90deg, #FFB347, #FF8C00); width: 50%; }
+
+        /* Recommendation */
+        .recommendation {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .recommendation-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.3em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            color: white;
+            box-shadow: 0 10px 30px rgba(255,107,107,0.3);
+        }
+
+        .recommendation p {
+            margin-top: 25px;
+            font-size: 1.1em;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Android Note */
+        .android-note {
+            background: linear-gradient(135deg, #3DDC8422, #3DDC8411);
+            border: 2px solid #3DDC84;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+
+        .android-note h4 {
+            color: #3DDC84;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .footer a {
+            color: var(--primary-dark);
+            text-decoration: none;
+        }
+
+        body.dark .footer a {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>☕ Java Week Year バグに注意！</h1>
+            <p class="subtitle">DateTimeFormatter の YYYY vs yyyy 問題</p>
+            <span class="badge">📅 年末年始に発生しやすい</span>
+        </header>
+
+        <!-- Key Points -->
+        <div class="key-points">
+            <h2>📌 要点（3行）</h2>
+            <ul>
+                <li><code>YYYY</code>（Week Year）と<code>yyyy</code>（Calendar Year）は別物！</li>
+                <li>年末年始に1年ズレた日付が生成される危険なバグ</li>
+                <li>ほぼ全てのケースで <code>yyyy</code>（小文字）を使うべき</li>
+            </ul>
+        </div>
+
+        <!-- Bug Demo -->
+        <div class="bug-demo">
+            <h2>🐛 何が起きるのか？</h2>
+
+            <p style="font-size: 1.2em; margin-bottom: 20px;">2025年12月28日をフォーマットすると...</p>
+
+            <div class="calendar-visual">
+                <div class="year-box">
+                    <div class="label">入力した日付</div>
+                    <div class="year">2025</div>
+                    <div style="font-size: 0.9em;">12月28日</div>
+                </div>
+                <div class="arrow-big">→</div>
+                <div class="year-box danger">
+                    <div class="label">出力される年</div>
+                    <div class="year">2026</div>
+                    <div style="font-size: 0.9em;">😱 1年ズレた！</div>
+                </div>
+            </div>
+
+            <div class="date-highlight">
+                期待: <span class="correct">2025</span>-12-28　実際: <span class="wrong">2026</span>-12-28
+            </div>
+        </div>
+
+        <!-- Why Section -->
+        <section class="section">
+            <div class="section-header">
+                <span class="section-icon">🤔</span>
+                <h2 class="section-title">なぜこうなる？</h2>
+            </div>
+
+            <div class="flow-diagram">
+                <div class="flow-step">
+                    <div>📅</div>
+                    <strong>Week Year</strong>
+                    <div style="font-size:0.8em">ISO週ベースの年</div>
+                </div>
+                <div class="flow-arrow">≠</div>
+                <div class="flow-step">
+                    <div>🗓️</div>
+                    <strong>Calendar Year</strong>
+                    <div style="font-size:0.8em">普通のカレンダー年</div>
+                </div>
+            </div>
+
+            <p><strong>Week Year（週年）</strong>とは、ISO週番号カレンダーで使われる概念です：</p>
+            <ul style="margin: 15px 0 15px 20px;">
+                <li>1年は完全な週（7日×52〜53週）で構成</li>
+                <li>週は月曜日から始まる</li>
+                <li><strong>年末年始の数日が「前後の年」に属することがある</strong></li>
+            </ul>
+
+            <p>例えば2025年12月28日（日曜日）は、ISO週では「2026年の第1週」に属します。そのため<code>YYYY</code>を使うと2026が返されてしまいます。</p>
+        </section>
+
+        <!-- Before/After -->
+        <section class="section">
+            <div class="section-header">
+                <span class="section-icon">🔧</span>
+                <h2 class="section-title">Before / After</h2>
+            </div>
+
+            <div class="comparison">
+                <div class="comparison-box before">
+                    <span class="comparison-label">❌ NG</span>
+                    <div class="code-block">
+<span class="keyword">var</span> format = DateTimeFormatter
+    .<span class="method">ofPattern</span>(<span class="string">"<span class="wrong">YYYY</span>-MM-dd"</span>);
+
+<span class="keyword">var</span> date = LocalDate
+    .<span class="method">of</span>(<span class="number">2025</span>, <span class="number">12</span>, <span class="number">28</span>);
+
+date.<span class="method">format</span>(format);
+<span class="comment">// → "2026-12-28" 😱</span></div>
+                </div>
+                <div class="arrow-container">→</div>
+                <div class="comparison-box after">
+                    <span class="comparison-label">✅ OK</span>
+                    <div class="code-block">
+<span class="keyword">var</span> format = DateTimeFormatter
+    .<span class="method">ofPattern</span>(<span class="string">"<span class="correct">yyyy</span>-MM-dd"</span>);
+
+<span class="keyword">var</span> date = LocalDate
+    .<span class="method">of</span>(<span class="number">2025</span>, <span class="number">12</span>, <span class="number">28</span>);
+
+date.<span class="method">format</span>(format);
+<span class="comment">// → "2025-12-28" ✓</span></div>
+                </div>
+            </div>
+
+            <p style="text-align: center; font-size: 1.2em; margin-top: 20px;">
+                <strong>たった1文字の違い</strong>で結果が変わる！
+            </p>
+        </section>
+
+        <!-- Valid Combinations -->
+        <section class="section">
+            <div class="section-header">
+                <span class="section-icon">📋</span>
+                <h2 class="section-title">有効な組み合わせ</h2>
+            </div>
+
+            <table class="format-table">
+                <tr>
+                    <th>年</th>
+                    <th>月/週</th>
+                    <th>用途</th>
+                    <th>有効?</th>
+                </tr>
+                <tr>
+                    <td><code>yyyy</code></td>
+                    <td><code>MM</code></td>
+                    <td>通常の日付（99%これ）</td>
+                    <td class="ok">✓</td>
+                </tr>
+                <tr>
+                    <td><code>YYYY</code></td>
+                    <td><code>ww</code></td>
+                    <td>ISO週番号表記</td>
+                    <td class="ok">✓</td>
+                </tr>
+                <tr>
+                    <td><code style="color:#ff6b6b">YYYY</code></td>
+                    <td><code>MM</code></td>
+                    <td>⚠️ 混在（バグの原因）</td>
+                    <td class="ng">✗</td>
+                </tr>
+                <tr>
+                    <td><code>yyyy</code></td>
+                    <td><code style="color:#ff6b6b">ww</code></td>
+                    <td>⚠️ 混在（バグの原因）</td>
+                    <td class="ng">✗</td>
+                </tr>
+            </table>
+
+            <div class="android-note">
+                <h4>🤖 Android/Kotlin でも同じ</h4>
+                <p><code>SimpleDateFormat</code> でも同様の問題が発生します。<code>"YYYY-MM-dd"</code> ではなく <code>"yyyy-MM-dd"</code> を使いましょう。</p>
+            </div>
+        </section>
+
+        <!-- Detection Tools -->
+        <section class="section">
+            <div class="section-header">
+                <span class="section-icon">🛠️</span>
+                <h2 class="section-title">検出・予防ツール</h2>
+            </div>
+
+            <div class="tools-grid">
+                <div class="tool-card">
+                    <h4>🔍 手動検索</h4>
+                    <p>コードベースで <code>"YYYY"</code> を検索。小規模プロジェクト向け。</p>
+                    <div class="code-block" style="margin-top:10px; font-size:0.85em;">
+grep -r <span class="string">"YYYY"</span> --include=<span class="string">"*.kt"</span></div>
+                </div>
+                <div class="tool-card">
+                    <h4>💡 IntelliJ IDEA</h4>
+                    <p>コード検査で警告表示。設定で有効化推奨。</p>
+                </div>
+                <div class="tool-card">
+                    <h4>🔧 OpenRewrite</h4>
+                    <p><code>ReplaceWeekYearWithYear</code> ルールで自動修正。</p>
+                </div>
+                <div class="tool-card">
+                    <h4>⚡ Error Prone</h4>
+                    <p>Google製。<code>MisusedWeekYear</code> でコンパイル時検出。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Use Cases -->
+        <section class="section">
+            <div class="section-header">
+                <span class="section-icon">💼</span>
+                <h2 class="section-title">業務での活用シーン</h2>
+            </div>
+
+            <div class="tools-grid">
+                <div class="tool-card">
+                    <h4>🔍 コードレビュー</h4>
+                    <p>日付フォーマット処理のPRで <code>YYYY</code> がないかチェック。年末年始前に特に重点確認。</p>
+                </div>
+                <div class="tool-card">
+                    <h4>🐛 バグ調査</h4>
+                    <p>「日付が1年ズレている」という報告があったら、まずこれを疑う。特に年末年始のデータ。</p>
+                </div>
+                <div class="tool-card">
+                    <h4>📚 チーム教育</h4>
+                    <p>新人研修やチーム勉強会で共有。知らないと絶対にハマるバグ。</p>
+                </div>
+                <div class="tool-card">
+                    <h4>🔧 Lint設定</h4>
+                    <p>CI/CDにError Proneを導入して、このバグを事前にブロック。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cost -->
+        <section class="section">
+            <div class="section-header">
+                <span class="section-icon">📊</span>
+                <h2 class="section-title">導入コスト</h2>
+            </div>
+
+            <div class="cost-row">
+                <span class="cost-label">学習コスト</span>
+                <div class="cost-bar"><div class="cost-fill low"></div></div>
+                <span>5分で理解</span>
+            </div>
+            <div class="cost-row">
+                <span class="cost-label">修正コスト</span>
+                <div class="cost-bar"><div class="cost-fill low"></div></div>
+                <span>1文字置換</span>
+            </div>
+            <div class="cost-row">
+                <span class="cost-label">検出ツール導入</span>
+                <div class="cost-bar"><div class="cost-fill medium"></div></div>
+                <span>CI設定が必要</span>
+            </div>
+        </section>
+
+        <!-- Recommendation -->
+        <section class="section recommendation">
+            <div class="recommendation-badge">
+                🔥 すぐ試す
+            </div>
+            <p>
+                <strong>今すぐプロジェクト内で <code>"YYYY"</code> を検索！</strong><br>
+                年末年始に突然発覚すると対応が大変。予防的に今日チェックしておこう。
+            </p>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>📚 参考: <a href="https://todd.ginsberg.com/post/java/beware-of-week-year/" target="_blank">Beware of the Week Year! - Todd Ginsberg</a></p>
+            <p style="margin-top: 10px;">Generated by Claude Code | 2025年1月</p>
+        </footer>
+    </div>
+
+    <script>
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            const btn = document.querySelector('.theme-toggle');
+            btn.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+        }
+    </script>
+</body>
+</html>
