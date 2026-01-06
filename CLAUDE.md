@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Language
+
+必ず日本語で回答すること。
+
 ## Project Overview
 
 Android News Bot - A Kotlin-based bot that collects Android-related news articles weekly from multiple sources and sends them via email. Runs automatically via GitHub Actions.
