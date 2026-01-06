@@ -1,10 +1,14 @@
 plugins {
-    kotlin("jvm") version "1.9.22"
+    kotlin("jvm") version "2.0.21"
     application
 }
 
 application {
     mainClass.set("MainKt")
+}
+
+kotlin {
+    jvmToolchain(17)
 }
 
 repositories {

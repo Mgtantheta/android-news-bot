@@ -36,12 +36,11 @@ class EmailNotifier(
         })
 
         try {
-            val message = MimeMessage(session).apply {
-                setFrom(InternetAddress(from))
-                setRecipient(Message.RecipientType.TO, InternetAddress(to))
-                subject = generateSubject()
-                setContent(generateHtmlContent(articlesBySource), "text/html; charset=UTF-8")
-            }
+            val message = MimeMessage(session)
+            message.setFrom(InternetAddress(from))
+            message.setRecipient(Message.RecipientType.TO, InternetAddress(to))
+            message.subject = generateSubject()
+            message.setContent(generateHtmlContent(articlesBySource), "text/html; charset=UTF-8")
 
             Transport.send(message)
             println("Email sent successfully to $to")
