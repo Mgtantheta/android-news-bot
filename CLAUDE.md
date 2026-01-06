@@ -60,6 +60,11 @@ The `diagrams/` directory contains HTML visualizations of articles, created manu
 
 URLを渡されたら以下の形式でHTML図解を作成する。
 
+**Medium記事の場合:**
+- Mediumは直接WebFetchできない（403エラー）
+- WebSearchで記事タイトル・著者名で検索して内容を把握
+- 検索結果から得られた情報をもとに図解を作成
+
 **要件:**
 
 - 直感的に分かりやすい最強のHTML・CSS図解
