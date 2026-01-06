@@ -38,7 +38,7 @@ class EmailNotifier(
         try {
             val message = MimeMessage(session).apply {
                 setFrom(InternetAddress(from))
-                setRecipients(Message.RecipientType.TO, InternetAddress.parse(to))
+                setRecipient(Message.RecipientType.TO, InternetAddress(to))
                 subject = generateSubject()
                 setContent(generateHtmlContent(articlesBySource), "text/html; charset=UTF-8")
             }
