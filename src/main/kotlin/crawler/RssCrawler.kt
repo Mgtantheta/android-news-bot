@@ -52,7 +52,7 @@ class RssCrawler(
     companion object {
         fun androidDevelopersBlog() = RssCrawler(
             sourceName = "Android Developers Blog",
-            feedUrl = "https://developer.android.com/feeds/android-developers-blogspot-posts.xml"
+            feedUrl = "https://android-developers.googleblog.com/feeds/posts/default"
         )
 
         fun kotlinBlog() = RssCrawler(
