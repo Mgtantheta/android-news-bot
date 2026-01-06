@@ -5,7 +5,7 @@ Android業界のニュースを週次で収集し、メールで通知するボ�
 ## 概要
 
 ```
-GitHub Actions (週次) → 記事収集 → HTMLメール送信 → 興味ある記事をClaude Codeで図解
+GitHub Actions (週次) → 記事収集 → Markdownメール送信 → URLをClaude Codeに投げて図解
 ```
 
 ## 対象サイト
@@ -47,61 +47,37 @@ Actions → Weekly Android News → Run workflow
 
 ### 週次メール受信
 
-毎週月曜 09:00 (JST) に自動でメールが届きます。
+毎週月曜 09:00 (JST) に自動でMarkdown形式のメールが届きます。
 
-```
-📱 今週のAndroidニュース
+```markdown
+# 📱 今週のAndroidニュース
+
 合計 XX 件の記事を収集しました
 
-📦 Android Dagashi
-  - 記事タイトル1
-  - 記事タイトル2
+## 📦 Android Dagashi
 
-🤖 Android Developers Blog
-  - 記事タイトル1
-  ...
+- [記事タイトル1](https://example.com/article1) (2025-01-06)
+- [記事タイトル2](https://example.com/article2)
+
+## 🤖 Android Developers Blog
+
+- [記事タイトル1](https://example.com/article3)
 ```
 
-### 図解の作成（手動）
+### 図解の作成
 
-気になる記事があれば、Claude Code に以下のプロンプトを投げます：
+気になる記事のURLをClaude Codeに投げるだけ：
 
 ```
-以下の記事を図解化して。
-
-URL: https://example.com/article-url
-
-## 要件
-直感的に分かりやすいHTML・CSS図解を作成して。
-
-含める内容:
-1. 要点（3行以内）
-2. Before/After比較（該当すれば）
-3. 処理フロー or アーキテクチャ図
-4. 業務での活用シーン（Androidアプリ開発現場想定）
-5. 導入コスト（学習/移行）
-6. 推奨: 「🔥 すぐ試す」「👀 様子見」「📝 把握のみ」
-
-デザイン:
-- モダンUI（グラデーション、カード、シャドウ）
-- ダークモード対応
-- 絵文字アクセント
-- フローは矢印で視覚化
-- 単体完結HTML（インラインCSS）
-
-出力: diagrams/ ディレクトリにHTMLファイル
+https://example.com/article-url
 ```
 
-### 図解の確認
-
-```bash
-open diagrams/index.html
-```
+自動で図解HTMLが作成され、ブラウザで開きます。
 
 ### Slackへの共有
 
-1. 生成されたHTMLファイルをSlackにスニペットとしてアップロード
-2. または、HTMLをブラウザで開いてスクリーンショット
+1. HTMLをブラウザで開いてスクリーンショット
+2. または、生成されたHTMLファイルをSlackにアップロード
 
 ## ローカル実行
 
