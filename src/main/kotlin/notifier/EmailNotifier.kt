@@ -40,7 +40,7 @@ class EmailNotifier(
             message.setFrom(InternetAddress(from))
             message.setRecipient(Message.RecipientType.TO, InternetAddress(to))
             message.subject = generateSubject()
-            message.setContent(generateHtmlContent(articlesBySource), "text/html; charset=UTF-8")
+            message.setText(generateMarkdownContent(articlesBySource), "UTF-8")
 
             Transport.send(message)
             println("Email sent successfully to $to")
@@ -57,7 +57,7 @@ class EmailNotifier(
         return "📱 今週のAndroidニュース (${weekAgo.format(formatter)} - ${now.format(formatter)})"
     }
 
-    private fun generateHtmlContent(articlesBySource: Map<String, List<Article>>): String {
+    private fun generateMarkdownContent(articlesBySource: Map<String, List<Article>>): String {
         val sourceEmojis = mapOf(
             "Android Dagashi" to "📦",
             "Android Developers Blog" to "🤖",
@@ -66,72 +66,38 @@ class EmailNotifier(
             "ProAndroidDev" to "💻"
         )
 
-        val sectionsHtml = articlesBySource
+        val totalArticles = articlesBySource.values.sumOf { it.size }
+
+        val sections = articlesBySource
             .filter { it.value.isNotEmpty() }
             .map { (source, articles) ->
                 val emoji = sourceEmojis.entries
                     .find { source.startsWith(it.key) }
                     ?.value ?: "📌"
 
-                val articlesHtml = articles.joinToString("\n") { article ->
-                    """
-                    <li style="margin-bottom: 12px;">
-                        <a href="${escapeHtml(article.url)}" style="color: #1a73e8; text-decoration: none; font-weight: 500;">
-                            ${escapeHtml(article.title)}
-                        </a>
-                        ${if (article.publishedAt != null) {
-                            """<span style="color: #666; font-size: 12px; margin-left: 8px;">${article.publishedAt}</span>"""
-                        } else ""}
-                        ${if (article.excerpt.isNotEmpty()) {
-                            """<br><small style="color: #555;">${escapeHtml(article.excerpt)}</small>"""
-                        } else ""}
-                    </li>
-                    """.trimIndent()
+                val articlesList = articles.joinToString("\n") { article ->
+                    val date = if (article.publishedAt != null) " (${article.publishedAt})" else ""
+                    "- [${article.title}](${article.url})$date"
                 }
 
                 """
-                <h2 style="color: #333; border-bottom: 2px solid #e0e0e0; padding-bottom: 8px; margin-top: 24px;">
-                    $emoji ${escapeHtml(source)}
-                </h2>
-                <ul style="list-style-type: none; padding-left: 0;">
-                    $articlesHtml
-                </ul>
-                """.trimIndent()
+                |## $emoji $source
+                |
+                |$articlesList
+                """.trimMargin()
             }
-            .joinToString("\n")
-
-        val totalArticles = articlesBySource.values.sumOf { it.size }
+            .joinToString("\n\n")
 
         return """
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        </head>
-        <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 700px; margin: 0 auto; padding: 20px; background-color: #f5f5f5;">
-            <div style="background-color: #ffffff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-                <h1 style="color: #1a73e8; margin-bottom: 8px;">📱 今週のAndroidニュース</h1>
-                <p style="color: #666; margin-bottom: 24px;">合計 $totalArticles 件の記事を収集しました</p>
-
-                $sectionsHtml
-
-                <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 24px 0;">
-                <p style="color: #888; font-size: 14px;">
-                    💡 図解が欲しい記事はClaude Codeに「以下の記事を図解化して」と依頼してください
-                </p>
-            </div>
-        </body>
-        </html>
-        """.trimIndent()
-    }
-
-    private fun escapeHtml(text: String): String {
-        return text
-            .replace("&", "&amp;")
-            .replace("<", "&lt;")
-            .replace(">", "&gt;")
-            .replace("\"", "&quot;")
-            .replace("'", "&#x27;")
+            |# 📱 今週のAndroidニュース
+            |
+            |合計 $totalArticles 件の記事を収集しました
+            |
+            |$sections
+            |
+            |---
+            |
+            |💡 図解が欲しい記事はGemini/Claudeに「以下の記事を図解化して」と依頼してください
+        """.trimMargin()
     }
 }
