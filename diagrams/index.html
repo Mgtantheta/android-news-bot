@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Android News Bot - Diagrams</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --accent: #3b82f6;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg: #f8fafc;
+                --card: #ffffff;
+                --text: #1e293b;
+                --text-muted: #64748b;
+            }
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+        }
+        .diagrams {
+            display: grid;
+            gap: 16px;
+        }
+        .diagram-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            text-decoration: none;
+            color: var(--text);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .diagram-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        .diagram-card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .diagram-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            background: var(--accent);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Android News Bot</h1>
+        <p class="subtitle">Tech Article Diagrams</p>
+
+        <div class="diagrams">
+            <a href="navigation3-viewmodel.html" class="diagram-card">
+                <h2>Navigation 3 + ViewModel <span class="badge">Alpha</span></h2>
+                <p>Compose Multiplatformでの画面遷移の新しいスタンダード。Nav2との比較、実装フロー、コード例を図解。</p>
+            </a>
+
+            <a href="kmp-adoption-guide.html" class="diagram-card">
+                <h2>KMP 組織導入ガイド <span class="badge">Stable</span></h2>
+                <p>混乱なくKotlin Multiplatformを導入するための実践的アプローチ。フェーズ、チーム構成、成功事例を図解。</p>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

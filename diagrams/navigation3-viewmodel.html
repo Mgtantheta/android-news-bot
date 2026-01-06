@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navigation 3 + ViewModel in Compose Multiplatform</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #334155;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-red: #ef4444;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #475569;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg-primary: #f8fafc;
+                --bg-secondary: #e2e8f0;
+                --bg-card: #ffffff;
+                --text-primary: #1e293b;
+                --text-secondary: #64748b;
+                --border: #cbd5e1;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 24px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .header .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin: 4px;
+        }
+
+        .badge-new { background: var(--accent-green); color: white; }
+        .badge-alpha { background: var(--accent-orange); color: white; }
+        .badge-multiplatform { background: var(--accent-purple); color: white; }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 要点セクション */
+        .summary-list {
+            list-style: none;
+        }
+
+        .summary-list li {
+            padding: 12px 16px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 4px solid var(--accent-blue);
+        }
+
+        /* Before/After比較 */
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 640px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .comparison-box {
+            padding: 16px;
+            border-radius: 12px;
+        }
+
+        .comparison-box.before {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.05));
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .comparison-box.after {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .comparison-box h4 {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 12px;
+        }
+
+        .comparison-box.before h4 { color: var(--accent-red); }
+        .comparison-box.after h4 { color: var(--accent-green); }
+
+        .comparison-box ul {
+            list-style: none;
+            font-size: 0.9rem;
+        }
+
+        .comparison-box li {
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .comparison-box li:last-child {
+            border-bottom: none;
+        }
+
+        /* フロー図 */
+        .flow {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .flow-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .flow-content {
+            flex: 1;
+            background: var(--bg-secondary);
+            padding: 16px;
+            border-radius: 8px;
+        }
+
+        .flow-content h4 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .flow-content p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .flow-arrow {
+            width: 40px;
+            display: flex;
+            justify-content: center;
+            padding: 8px 0;
+        }
+
+        .flow-arrow::after {
+            content: '↓';
+            color: var(--accent-blue);
+            font-size: 1.5rem;
+        }
+
+        /* アーキテクチャ図 */
+        .architecture {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            text-align: center;
+        }
+
+        @media (max-width: 640px) {
+            .architecture {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .arch-box {
+            padding: 16px;
+            border-radius: 12px;
+            background: var(--bg-secondary);
+            border: 2px solid transparent;
+        }
+
+        .arch-box.highlight {
+            border-color: var(--accent-blue);
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1));
+        }
+
+        .arch-box h4 {
+            font-size: 0.875rem;
+            margin-bottom: 8px;
+        }
+
+        .arch-box p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .arch-arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-blue);
+            font-size: 1.5rem;
+        }
+
+        /* コードブロック */
+        .code-block {
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 16px;
+            overflow-x: auto;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            color: #d4d4d4;
+        }
+
+        .code-block .keyword { color: #569cd6; }
+        .code-block .string { color: #ce9178; }
+        .code-block .annotation { color: #dcdcaa; }
+        .code-block .function { color: #dcdcaa; }
+        .code-block .type { color: #4ec9b0; }
+        .code-block .comment { color: #6a9955; }
+
+        /* 活用シーン */
+        .use-cases {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 640px) {
+            .use-cases {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .use-case {
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+        }
+
+        .use-case h4 {
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .use-case p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* コスト表 */
+        .cost-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .cost-table th, .cost-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cost-table th {
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .cost-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: var(--bg-secondary);
+            overflow: hidden;
+        }
+
+        .cost-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+        }
+
+        .cost-bar-fill.low { width: 30%; background: var(--accent-green); }
+        .cost-bar-fill.medium { width: 60%; background: var(--accent-orange); }
+        .cost-bar-fill.high { width: 90%; background: var(--accent-red); }
+
+        /* 推奨度 */
+        .recommendation {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.05));
+            border: 2px solid var(--accent-orange);
+            border-radius: 12px;
+        }
+
+        .recommendation-icon {
+            font-size: 3rem;
+        }
+
+        .recommendation-text h3 {
+            font-size: 1.25rem;
+            color: var(--accent-orange);
+            margin-bottom: 4px;
+        }
+
+        .recommendation-text p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* フッター */
+        .footer {
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        .footer a {
+            color: var(--accent-blue);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ヘッダー -->
+        <header class="header">
+            <h1>🧭 Navigation 3 + ViewModel</h1>
+            <p class="subtitle">Compose Multiplatformでの画面遷移の新しいスタンダード</p>
+            <div style="margin-top: 12px;">
+                <span class="badge badge-new">Navigation 3</span>
+                <span class="badge badge-alpha">Alpha</span>
+                <span class="badge badge-multiplatform">Multiplatform</span>
+            </div>
+        </header>
+
+        <!-- 要点 -->
+        <section class="card">
+            <h2 class="card-title">📌 要点（3行でわかる）</h2>
+            <ul class="summary-list">
+                <li><strong>Navigation 3</strong>はバックスタックを開発者が直接管理できる新設計のナビゲーションライブラリ</li>
+                <li><strong>ViewModel統合</strong>は専用ライブラリ <code>lifecycle-viewmodel-navigation3</code> で実現</li>
+                <li><strong>Compose Multiplatform 1.10+</strong> で Android/iOS/Desktop/Web 全プラットフォーム対応</li>
+            </ul>
+        </section>
+
+        <!-- Before/After比較 -->
+        <section class="card">
+            <h2 class="card-title">⚖️ Before / After 比較</h2>
+            <div class="comparison">
+                <div class="comparison-box before">
+                    <h4>❌ Navigation 2（従来）</h4>
+                    <ul>
+                        <li>📦 バックスタックはライブラリが管理</li>
+                        <li>🔒 カスタマイズが制限的</li>
+                        <li>📱 Android専用設計</li>
+                        <li>🧩 NavHost / NavController が必須</li>
+                        <li>🔧 複雑なルーティング設定</li>
+                    </ul>
+                </div>
+                <div class="comparison-box after">
+                    <h4>✅ Navigation 3（新）</h4>
+                    <ul>
+                        <li>🎛️ バックスタックを自分で管理</li>
+                        <li>🔓 高い柔軟性とカスタマイズ性</li>
+                        <li>🌐 マルチプラットフォーム対応</li>
+                        <li>📝 シンプルなList操作で遷移</li>
+                        <li>🎨 アダプティブレイアウト対応</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- アーキテクチャ図 -->
+        <section class="card">
+            <h2 class="card-title">🏗️ アーキテクチャ</h2>
+            <div class="architecture">
+                <div class="arch-box">
+                    <h4>📱 UI Layer</h4>
+                    <p>Composable Functions<br>NavDisplay</p>
+                </div>
+                <div class="arch-box highlight">
+                    <h4>🧭 Navigation 3</h4>
+                    <p>NavBackStack<br>SnapshotStateList</p>
+                </div>
+                <div class="arch-box">
+                    <h4>🧠 ViewModel</h4>
+                    <p>lifecycle-viewmodel-navigation3<br>画面ごとの状態管理</p>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 16px; color: var(--text-secondary); font-size: 0.875rem;">
+                <code>backStack.add(RouteB("123"))</code> → 画面遷移 → <code>backStack.removeAt(last)</code> → 戻る
+            </div>
+        </section>
+
+        <!-- 実装フロー -->
+        <section class="card">
+            <h2 class="card-title">🔄 実装フロー</h2>
+            <div class="flow">
+                <div class="flow-step">
+                    <div class="flow-number">1</div>
+                    <div class="flow-content">
+                        <h4>依存関係を追加</h4>
+                        <p>navigation3-ui, lifecycle-viewmodel-navigation3</p>
+                    </div>
+                </div>
+                <div class="flow-arrow"></div>
+                <div class="flow-step">
+                    <div class="flow-number">2</div>
+                    <div class="flow-content">
+                        <h4>NavKeyを定義</h4>
+                        <p>@Serializable data class/object で画面を定義</p>
+                    </div>
+                </div>
+                <div class="flow-arrow"></div>
+                <div class="flow-step">
+                    <div class="flow-number">3</div>
+                    <div class="flow-content">
+                        <h4>SavedStateConfigを設定</h4>
+                        <p>SerializersModuleでポリモーフィック直列化</p>
+                    </div>
+                </div>
+                <div class="flow-arrow"></div>
+                <div class="flow-step">
+                    <div class="flow-number">4</div>
+                    <div class="flow-content">
+                        <h4>NavDisplayで画面表示</h4>
+                        <p>rememberNavBackStack + NavDisplay</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- コード例 -->
+        <section class="card">
+            <h2 class="card-title">💻 コード例</h2>
+            <div class="code-block">
+<span class="comment">// 1. ルートを定義</span>
+<span class="annotation">@Serializable</span>
+<span class="keyword">data object</span> <span class="type">HomeRoute</span> : <span class="type">NavKey</span>
+
+<span class="annotation">@Serializable</span>
+<span class="keyword">data class</span> <span class="type">DetailRoute</span>(<span class="keyword">val</span> id: <span class="type">String</span>) : <span class="type">NavKey</span>
+
+<span class="comment">// 2. Serialization設定（iOS/Web対応）</span>
+<span class="keyword">private val</span> config = <span class="function">SavedStateConfiguration</span> {
+    serializersModule = <span class="function">SerializersModule</span> {
+        <span class="function">polymorphic</span>(<span class="type">NavKey</span>::<span class="keyword">class</span>) {
+            <span class="function">subclass</span>(<span class="type">HomeRoute</span>::<span class="keyword">class</span>)
+            <span class="function">subclass</span>(<span class="type">DetailRoute</span>::<span class="keyword">class</span>)
+        }
+    }
+}
+
+<span class="comment">// 3. ナビゲーション実装</span>
+<span class="annotation">@Composable</span>
+<span class="keyword">fun</span> <span class="function">App</span>() {
+    <span class="keyword">val</span> backStack = <span class="function">rememberNavBackStack</span>(config, <span class="type">HomeRoute</span>)
+
+    <span class="function">NavDisplay</span>(backStack = backStack) { entry ->
+        <span class="keyword">when</span> (<span class="keyword">val</span> route = entry.key) {
+            <span class="keyword">is</span> <span class="type">HomeRoute</span> -> <span class="function">HomeScreen</span>(
+                onNavigate = { backStack.<span class="function">add</span>(<span class="type">DetailRoute</span>(it)) }
+            )
+            <span class="keyword">is</span> <span class="type">DetailRoute</span> -> <span class="function">DetailScreen</span>(
+                id = route.id,
+                onBack = { backStack.<span class="function">removeLastOrNull</span>() }
+            )
+        }
+    }
+}
+            </div>
+        </section>
+
+        <!-- 活用シーン -->
+        <section class="card">
+            <h2 class="card-title">🎯 業務での活用シーン</h2>
+            <div class="use-cases">
+                <div class="use-case">
+                    <h4>📱 新規KMPプロジェクト</h4>
+                    <p>iOS/Android両対応のアプリを新規開発する際の画面遷移基盤として最適</p>
+                </div>
+                <div class="use-case">
+                    <h4>🖥️ デスクトップ/Web展開</h4>
+                    <p>既存モバイルアプリをデスクトップやWebに展開する際の統一基盤</p>
+                </div>
+                <div class="use-case">
+                    <h4>📐 アダプティブUI</h4>
+                    <p>タブレット向けのList-Detail画面など、複数画面同時表示が必要な場合</p>
+                </div>
+                <div class="use-case">
+                    <h4>🧪 先行検証</h4>
+                    <p>次期プロジェクトに向けた技術検証・プロトタイピング</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 導入コスト -->
+        <section class="card">
+            <h2 class="card-title">📊 導入コスト</h2>
+            <table class="cost-table">
+                <tr>
+                    <th>項目</th>
+                    <th>難易度</th>
+                    <th></th>
+                </tr>
+                <tr>
+                    <td>学習コスト</td>
+                    <td>
+                        <div class="cost-bar"><div class="cost-bar-fill medium"></div></div>
+                    </td>
+                    <td style="color: var(--text-secondary); font-size: 0.8rem;">Nav2経験者なら1-2日</td>
+                </tr>
+                <tr>
+                    <td>既存プロジェクト移行</td>
+                    <td>
+                        <div class="cost-bar"><div class="cost-bar-fill high"></div></div>
+                    </td>
+                    <td style="color: var(--text-secondary); font-size: 0.8rem;">APIが大幅に異なる</td>
+                </tr>
+                <tr>
+                    <td>新規プロジェクト導入</td>
+                    <td>
+                        <div class="cost-bar"><div class="cost-bar-fill low"></div></div>
+                    </td>
+                    <td style="color: var(--text-secondary); font-size: 0.8rem;">公式サンプルで即導入可</td>
+                </tr>
+                <tr>
+                    <td>本番利用リスク</td>
+                    <td>
+                        <div class="cost-bar"><div class="cost-bar-fill medium"></div></div>
+                    </td>
+                    <td style="color: var(--text-secondary); font-size: 0.8rem;">Alpha版のためAPI変更あり</td>
+                </tr>
+            </table>
+        </section>
+
+        <!-- 推奨度 -->
+        <section class="card">
+            <h2 class="card-title">💡 推奨度</h2>
+            <div class="recommendation">
+                <div class="recommendation-icon">👀</div>
+                <div class="recommendation-text">
+                    <h3>様子見</h3>
+                    <p>
+                        Navigation 3は2025年11月にStable版がリリースされましたが、
+                        <strong>Compose Multiplatform版はまだAlpha</strong>です。
+                        新規KMPプロジェクトでの技術検証には最適ですが、
+                        既存プロジェクトへの導入はStable待ちが無難です。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- フッター -->
+        <footer class="footer">
+            <p>
+                📚 参考:
+                <a href="https://kotlinlang.org/docs/multiplatform/compose-navigation-3.html" target="_blank">Kotlin公式ドキュメント</a> |
+                <a href="https://developer.android.com/guide/navigation/navigation-3" target="_blank">Android Developers</a> |
+                <a href="https://efebu.medium.com/viewmodel-with-navigation-3-in-compose-multiplatform-300cc7dd58a8" target="_blank">元記事</a>
+            </p>
+            <p style="margin-top: 8px;">Generated by Android News Bot 🤖</p>
+        </footer>
+    </div>
+</body>
+</html>

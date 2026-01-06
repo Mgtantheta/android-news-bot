@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin Multiplatform 組織導入ガイド</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #334155;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-red: #ef4444;
+            --accent-cyan: #06b6d4;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #475569;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg-primary: #f8fafc;
+                --bg-secondary: #e2e8f0;
+                --bg-card: #ffffff;
+                --text-primary: #1e293b;
+                --text-secondary: #64748b;
+                --border: #cbd5e1;
+            }
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 24px;
+            line-height: 1.6;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .header .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin: 4px;
+        }
+
+        .badge-series { background: var(--accent-purple); color: white; }
+        .badge-org { background: var(--accent-blue); color: white; }
+        .badge-stable { background: var(--accent-green); color: white; }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 要点 */
+        .summary-list { list-style: none; }
+        .summary-list li {
+            padding: 12px 16px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 4px solid var(--accent-purple);
+        }
+
+        /* フェーズ図 */
+        .phases {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .phases { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .phase {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            position: relative;
+        }
+
+        .phase::after {
+            content: '→';
+            position: absolute;
+            right: -14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--accent-blue);
+            font-size: 1.2rem;
+        }
+
+        .phase:last-child::after { content: ''; }
+
+        @media (max-width: 768px) {
+            .phase:nth-child(2)::after { content: ''; }
+            .phase:nth-child(2) { margin-bottom: 16px; }
+        }
+
+        .phase-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.875rem;
+            margin: 0 auto 8px;
+        }
+
+        .phase h4 { font-size: 0.875rem; margin-bottom: 4px; }
+        .phase p { font-size: 0.75rem; color: var(--text-secondary); }
+
+        /* チーム構成 */
+        .team-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 640px) {
+            .team-options { grid-template-columns: 1fr; }
+        }
+
+        .team-option {
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+        }
+
+        .team-option.recommended {
+            border-color: var(--accent-green);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
+        }
+
+        .team-option h4 {
+            font-size: 1rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .team-option ul {
+            list-style: none;
+            font-size: 0.85rem;
+        }
+
+        .team-option li {
+            padding: 4px 0;
+            color: var(--text-secondary);
+        }
+
+        .team-option li::before {
+            content: '•';
+            color: var(--accent-blue);
+            margin-right: 8px;
+        }
+
+        /* 戦略マトリクス */
+        .strategy-matrix {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 640px) {
+            .strategy-matrix { grid-template-columns: 1fr; }
+        }
+
+        .strategy-box {
+            padding: 16px;
+            border-radius: 12px;
+            background: var(--bg-secondary);
+        }
+
+        .strategy-box h4 {
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .strategy-box p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .strategy-box .action {
+            margin-top: 8px;
+            padding: 8px;
+            background: var(--bg-card);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: var(--accent-green);
+            font-weight: 600;
+        }
+
+        /* 開始ポイント図 */
+        .starting-point {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 20px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+        }
+
+        .layer {
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .layer.model {
+            background: linear-gradient(135deg, var(--accent-green), #059669);
+            color: white;
+            border: 3px solid var(--accent-green);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .layer.data { background: var(--bg-card); border: 2px solid var(--border); }
+        .layer.domain { background: var(--bg-card); border: 2px solid var(--border); }
+        .layer.ui { background: var(--bg-card); border: 2px solid var(--border); }
+
+        .arrow-right {
+            color: var(--accent-blue);
+            font-size: 1.5rem;
+        }
+
+        /* 配信戦略 */
+        .delivery-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 640px) {
+            .delivery-options { grid-template-columns: 1fr; }
+        }
+
+        .delivery-box {
+            padding: 16px;
+            border-radius: 12px;
+            background: var(--bg-secondary);
+        }
+
+        .delivery-box h4 {
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .delivery-box .pros, .delivery-box .cons {
+            font-size: 0.8rem;
+            padding: 8px;
+            border-radius: 6px;
+            margin-top: 8px;
+        }
+
+        .delivery-box .pros {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent-green);
+        }
+
+        .delivery-box .cons {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--accent-red);
+        }
+
+        /* 成功事例 */
+        .case-studies {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 640px) {
+            .case-studies { grid-template-columns: 1fr; }
+        }
+
+        .case-study {
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .case-study .company {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .case-study .name {
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .case-study .metric {
+            font-size: 0.8rem;
+            color: var(--accent-green);
+            font-weight: 600;
+        }
+
+        .case-study .desc {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* チェックリスト */
+        .checklist {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 640px) {
+            .checklist { grid-template-columns: 1fr; }
+        }
+
+        .checklist-section h4 {
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .checklist-section ul {
+            list-style: none;
+            font-size: 0.85rem;
+        }
+
+        .checklist-section li {
+            padding: 8px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .checklist-section li::before {
+            content: '☐';
+            color: var(--accent-blue);
+        }
+
+        /* 推奨度 */
+        .recommendation {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
+            border: 2px solid var(--accent-green);
+            border-radius: 12px;
+        }
+
+        .recommendation-icon { font-size: 3rem; }
+
+        .recommendation-text h3 {
+            font-size: 1.25rem;
+            color: var(--accent-green);
+            margin-bottom: 4px;
+        }
+
+        .recommendation-text p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* コスト表 */
+        .cost-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .cost-table th, .cost-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cost-table th {
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .cost-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: var(--bg-secondary);
+            overflow: hidden;
+        }
+
+        .cost-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+        }
+
+        .cost-bar-fill.low { width: 30%; background: var(--accent-green); }
+        .cost-bar-fill.medium { width: 50%; background: var(--accent-orange); }
+        .cost-bar-fill.high { width: 80%; background: var(--accent-red); }
+
+        /* フッター */
+        .footer {
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        .footer a {
+            color: var(--accent-blue);
+            text-decoration: none;
+        }
+
+        .footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ヘッダー -->
+        <header class="header">
+            <h1>🏢 Kotlin Multiplatform 組織導入ガイド</h1>
+            <p class="subtitle">混乱なくKMPを導入するための実践的アプローチ</p>
+            <div style="margin-top: 12px;">
+                <span class="badge badge-series">シリーズ Part 5</span>
+                <span class="badge badge-org">組織向け</span>
+                <span class="badge badge-stable">KMP Stable</span>
+            </div>
+        </header>
+
+        <!-- 要点 -->
+        <section class="card">
+            <h2 class="card-title">📌 要点（3行でわかる）</h2>
+            <ul class="summary-list">
+                <li><strong>小さく始める</strong>：低リスクな実験からスタートし、技術的な専門知識を構築してから拡大</li>
+                <li><strong>段階的に移行</strong>：既存アプリの完全書き換えではなく、独立したモジュール（Model層）から開始</li>
+                <li><strong>組織文化として捉える</strong>：技術的決定ではなく、チーム構成・ワークフロー・配信戦略を含む組織変革</li>
+            </ul>
+        </section>
+
+        <!-- 導入フェーズ -->
+        <section class="card">
+            <h2 class="card-title">🚀 導入の4フェーズ</h2>
+            <div class="phases">
+                <div class="phase">
+                    <div class="phase-number">1</div>
+                    <h4>🧪 実験</h4>
+                    <p>個人開発者が<br>小規模モジュールで試験</p>
+                </div>
+                <div class="phase">
+                    <div class="phase-number">2</div>
+                    <h4>👥 チーム展開</h4>
+                    <p>成功事例を基に<br>チームへ拡大</p>
+                </div>
+                <div class="phase">
+                    <div class="phase-number">3</div>
+                    <h4>✅ 承認取得</h4>
+                    <p>メトリクスを提示し<br>経営陣の承認を得る</p>
+                </div>
+                <div class="phase">
+                    <div class="phase-number">4</div>
+                    <h4>🏢 組織展開</h4>
+                    <p>標準化・ガイドライン<br>全社展開</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 開始ポイント -->
+        <section class="card">
+            <h2 class="card-title">🎯 どこから始めるか</h2>
+            <p style="margin-bottom: 16px; color: var(--text-secondary); font-size: 0.9rem;">
+                Model層は他の層への依存がなく、最も独立した部分。KMP移行の最適な開始点です。
+            </p>
+            <div class="starting-point">
+                <div class="layer ui">🎨 UI Layer<br><small>Native維持</small></div>
+                <span class="arrow-right">←</span>
+                <div class="layer domain">⚙️ Domain<br><small>段階的に共有</small></div>
+                <span class="arrow-right">←</span>
+                <div class="layer data">💾 Data<br><small>次に共有</small></div>
+                <span class="arrow-right">←</span>
+                <div class="layer model">📦 Model<br><small>ここから開始!</small></div>
+            </div>
+        </section>
+
+        <!-- チーム構成 -->
+        <section class="card">
+            <h2 class="card-title">👥 チーム構成オプション</h2>
+            <div class="team-options">
+                <div class="team-option">
+                    <h4>🤖 Android開発者主導</h4>
+                    <ul>
+                        <li>Android開発者が共有コードを担当</li>
+                        <li>iOS開発者はコード利用 or 成果物消費のみ</li>
+                        <li>iOS開発者はKotlin学習不要</li>
+                        <li>初期段階で推奨</li>
+                    </ul>
+                </div>
+                <div class="team-option recommended">
+                    <h4>🤝 全員参加型 <span style="font-size: 0.7rem; background: var(--accent-green); color: white; padding: 2px 8px; border-radius: 4px;">推奨</span></h4>
+                    <ul>
+                        <li>全員が共有コードに貢献</li>
+                        <li>知識交換が活発化</li>
+                        <li>開発速度が向上</li>
+                        <li>成熟段階で移行</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- コードベース戦略 -->
+        <section class="card">
+            <h2 class="card-title">📊 コードベース別の戦略</h2>
+            <div class="strategy-matrix">
+                <div class="strategy-box">
+                    <h4>🗑️ 廃止予定アプリ</h4>
+                    <p>メンテナンスモードのアプリケーション</p>
+                    <div class="action">→ Java維持（コスト最適化）</div>
+                </div>
+                <div class="strategy-box">
+                    <h4>✨ 新規システム</h4>
+                    <p>これから開発するプロジェクト</p>
+                    <div class="action">→ KMPをデフォルト採用</div>
+                </div>
+                <div class="strategy-box">
+                    <h4>🔄 既存アクティブアプリ</h4>
+                    <p>現在開発中のプロジェクト</p>
+                    <div class="action">→ 機能追加時に段階的移行</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- リポジトリ戦略 -->
+        <section class="card">
+            <h2 class="card-title">📁 リポジトリ戦略</h2>
+            <div class="delivery-options">
+                <div class="delivery-box">
+                    <h4>🗂️ モノレポ</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);">Android/iOS/共有コードを1つのリポジトリで管理</p>
+                    <div class="pros">✓ 密接な協力が容易<br>✓ 開発速度向上<br>✓ 知識交換促進</div>
+                    <div class="cons">✗ リポジトリが肥大化<br>✗ CI/CD複雑化</div>
+                </div>
+                <div class="delivery-box">
+                    <h4>📦 分離リポジトリ + Git Submodule</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);">共有コードを別リポジトリで管理</p>
+                    <div class="pros">✓ 独立したリリースサイクル<br>✓ チーム分離が容易<br>✓ バージョン管理明確</div>
+                    <div class="cons">✗ 同期の手間<br>✗ 依存関係管理が複雑</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 配信戦略 -->
+        <section class="card">
+            <h2 class="card-title">🚚 共有モジュールの配信戦略</h2>
+            <div class="delivery-options">
+                <div class="delivery-box">
+                    <h4>📌 バージョン付きライブラリ</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);">Maven/CocoaPodsで成果物を公開</p>
+                    <div class="pros">✓ 安定したAPI契約<br>✓ ネイティブチームは好きなタイミングで更新<br>✓ リリースサイクル分離</div>
+                </div>
+                <div class="delivery-box">
+                    <h4>🔗 ソース統合</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);">Git Submodule/直接参照</p>
+                    <div class="pros">✓ 常に最新コード<br>✓ 変更即時反映<br>✓ デバッグしやすい</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 成功事例 -->
+        <section class="card">
+            <h2 class="card-title">🏆 成功事例</h2>
+            <div class="case-studies">
+                <div class="case-study">
+                    <div class="company">📰</div>
+                    <div class="name">Forbes</div>
+                    <div class="metric">80% コード共有</div>
+                    <div class="desc">iOS/Android同時リリース実現</div>
+                </div>
+                <div class="case-study">
+                    <div class="company">💳</div>
+                    <div class="name">Stone</div>
+                    <div class="metric">61% コード共有</div>
+                    <div class="desc">新機能開発40%高速化</div>
+                </div>
+                <div class="case-study">
+                    <div class="company">🦉</div>
+                    <div class="name">Duolingo</div>
+                    <div class="metric">KMP-first戦略</div>
+                    <div class="desc">6つの取り組みで速度向上</div>
+                </div>
+            </div>
+            <p style="margin-top: 16px; font-size: 0.8rem; color: var(--text-secondary); text-align: center;">
+                他にも Google, McDonald's, Philips, Bolt, H&M, Baidu などが採用
+            </p>
+        </section>
+
+        <!-- 導入コスト -->
+        <section class="card">
+            <h2 class="card-title">📊 導入コスト</h2>
+            <table class="cost-table">
+                <tr>
+                    <th>項目</th>
+                    <th>コスト</th>
+                    <th></th>
+                </tr>
+                <tr>
+                    <td>Android開発者の学習</td>
+                    <td><div class="cost-bar"><div class="cost-bar-fill low"></div></div></td>
+                    <td style="color: var(--text-secondary); font-size: 0.8rem;">Kotlin既習なら最小限</td>
+                </tr>
+                <tr>
+                    <td>iOS開発者の学習</td>
+                    <td><div class="cost-bar"><div class="cost-bar-fill medium"></div></div></td>
+                    <td style="color: var(--text-secondary); font-size: 0.8rem;">Kotlin + Gradle学習が必要</td>
+                </tr>
+                <tr>
+                    <td>CI/CD構築</td>
+                    <td><div class="cost-bar"><div class="cost-bar-fill medium"></div></div></td>
+                    <td style="color: var(--text-secondary); font-size: 0.8rem;">マルチプラットフォームビルド設定</td>
+                </tr>
+                <tr>
+                    <td>既存コード移行</td>
+                    <td><div class="cost-bar"><div class="cost-bar-fill high"></div></div></td>
+                    <td style="color: var(--text-secondary); font-size: 0.8rem;">段階的アプローチで軽減可能</td>
+                </tr>
+            </table>
+        </section>
+
+        <!-- チェックリスト -->
+        <section class="card">
+            <h2 class="card-title">✅ 導入前チェックリスト</h2>
+            <div class="checklist">
+                <div class="checklist-section">
+                    <h4>🎯 技術面</h4>
+                    <ul>
+                        <li>共有可能なビジネスロジックが存在する</li>
+                        <li>テストカバレッジが十分</li>
+                        <li>アーキテクチャが層分離されている</li>
+                        <li>CI/CDパイプラインが整備済み</li>
+                    </ul>
+                </div>
+                <div class="checklist-section">
+                    <h4>👥 組織面</h4>
+                    <ul>
+                        <li>経営陣のサポートがある</li>
+                        <li>チームに学習意欲がある</li>
+                        <li>段階的導入の時間的余裕がある</li>
+                        <li>成功指標（KPI）が定義されている</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 推奨度 -->
+        <section class="card">
+            <h2 class="card-title">💡 推奨度</h2>
+            <div class="recommendation">
+                <div class="recommendation-icon">🔥</div>
+                <div class="recommendation-text">
+                    <h3>すぐ試す</h3>
+                    <p>
+                        KMPは2023年にStable化され、<strong>Google, Duolingo, Forbes</strong>など
+                        多くの企業で本番運用実績があります。
+                        <strong>新規プロジェクト</strong>や<strong>小規模モジュールの実験</strong>から
+                        始めることを強く推奨します。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- フッター -->
+        <footer class="footer">
+            <p>
+                📚 参考:
+                <a href="https://medium.com/@santimattius/adopting-kotlin-multiplatform-without-chaos-part-1-why-adopt-kotlin-multiplatform-aab3e2462bfc" target="_blank">シリーズ Part 1</a> |
+                <a href="https://blog.jetbrains.com/kotlin/2025/11/scaling-kotlin-adoption-across-your-organization/" target="_blank">JetBrains Blog</a> |
+                <a href="https://www.jetbrains.com/help/kotlin-multiplatform-dev/multiplatform-introduce-your-team.html" target="_blank">公式ドキュメント</a>
+            </p>
+            <p style="margin-top: 8px;">Generated by Android News Bot 🤖</p>
+        </footer>
+    </div>
+</body>
+</html>
