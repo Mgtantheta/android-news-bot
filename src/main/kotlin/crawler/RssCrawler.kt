@@ -64,5 +64,10 @@ class RssCrawler(
             sourceName = "ProAndroidDev",
             feedUrl = "https://proandroiddev.com/feed"
         )
+
+        fun gitHubChangelog() = RssCrawler(
+            sourceName = "GitHub Changelog",
+            feedUrl = "https://github.blog/changelog/feed/"
+        )
     }
 }
