@@ -14,7 +14,8 @@ fun main() = runBlocking {
         AndroidWeeklyCrawler(),
         RssCrawler.androidDevelopersBlog(),
         RssCrawler.kotlinBlog(),
-        RssCrawler.proAndroidDev()
+        RssCrawler.proAndroidDev(),
+        RssCrawler.gitHubChangelog()
     )
 
     println("📡 Fetching articles from ${crawlers.size} sources...")

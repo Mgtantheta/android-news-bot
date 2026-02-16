@@ -63,7 +63,8 @@ class EmailNotifier(
             "Android Developers Blog" to "🤖",
             "Android Weekly" to "📰",
             "Kotlin Blog" to "🟣",
-            "ProAndroidDev" to "💻"
+            "ProAndroidDev" to "💻",
+            "GitHub Changelog" to "🐙"
         )
 
         val sectionsHtml = articlesBySource
